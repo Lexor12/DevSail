@@ -21,3 +21,9 @@
 .option input {
     accent-color: var(--primary);
 }
+
+@media (max-width: 400px) {
+    .options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

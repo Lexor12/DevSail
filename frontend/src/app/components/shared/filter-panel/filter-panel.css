@@ -101,8 +101,8 @@
     margin-top: -10px; 
 }
 @media (max-width: 600px) {
-  .row > .field, .row > .sort, .dropdown { 
-    width: 100%; 
+  .row > .field, .row > .sort, .dropdown, .dropdown-menu {
+    width: 100%;
 }
   .checkboxes { 
     justify-content: flex-start; 

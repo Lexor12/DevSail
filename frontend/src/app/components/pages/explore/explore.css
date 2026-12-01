@@ -52,7 +52,7 @@
 
 @media (max-width: 1000px) {
   .explore {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .three {
@@ -62,6 +62,19 @@
 
 @media (max-width: 600px) {
   .three {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sort {
+    width: 100%;
+  }
+
+  .sort span {
+    white-space: nowrap;
+  }
+
+  .sort .field {
+    flex: 1;
+    min-width: 0;
   }
 }

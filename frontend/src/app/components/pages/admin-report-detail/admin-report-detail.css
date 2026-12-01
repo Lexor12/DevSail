@@ -3,6 +3,7 @@
 }
 .page-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
 }
@@ -49,6 +50,11 @@
 }
 @media (max-width: 860px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .section {
+    padding: 18px 16px;
   }
 }

@@ -36,6 +36,15 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Las palabras o enlaces muy largos se parten en lugar de salirse */
+body {
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, .card, .modal {
+  overflow-wrap: anywhere;
+}
+
 a {
   color: var(--link);
   text-decoration: none;
@@ -284,7 +293,7 @@ select.field option {
     padding: 0 16px;
   }
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -483,14 +492,36 @@ img.avatar {
 }
 
 @media (max-width: 860px) {
+  /* Con minmax una tabla o un texto largo ya no ensancha toda la página */
   .account {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding-top: 16px;
   }
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .modal {
     padding: 24px 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-title {
+    font-size: 26px;
+  }
+  .stat-value {
+    font-size: 26px;
+  }
+  .modal-backdrop {
+    padding: 24px 12px;
+  }
+  /* El texto de la paginación del panel va arriba de los botones */
+  .pager {
+    flex-wrap: wrap;
+  }
+  .pager > span {
+    order: -1;
+    width: 100%;
+    text-align: center;
   }
 }

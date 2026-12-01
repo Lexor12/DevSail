@@ -34,19 +34,20 @@
             <tbody>
               @for (project of d.projects; track project.id) {
                 <tr>
-                  <td>
+                  <td class="cover-cell">
                     <div class="cover">@if (project.coverUrl) { <img [src]="project.coverUrl" alt=""> }</div>
                   </td>
-                  <td><a [routerLink]="['/projects', project.id]">{{ project.title }} / {{ project.nickname }}</a></td>
-                  <td>{{ statusText(project) }}</td>
-                  <td>{{ project.ratingsCount > 0 ? score(project.avgOverall) + ' ★' : '—' }}</td>
-                  <td>{{ project.ratingsCount }}</td>
-                  <td>{{ project.savesCount }}</td>
-                  <td>
+                  <td class="title-cell"><a [routerLink]="['/projects', project.id]">{{ project.title }} / {{ project.nickname }}</a></td>
+                  <!-- data-label es el nombre de la columna en la vista de tarjetas -->
+                  <td data-label="Estado">{{ statusText(project) }}</td>
+                  <td data-label="Promedio">{{ project.ratingsCount > 0 ? score(project.avgOverall) + ' ★' : '—' }}</td>
+                  <td data-label="Calificaciones">{{ project.ratingsCount }}</td>
+                  <td data-label="Guardados">{{ project.savesCount }}</td>
+                  <td data-label="Visitas">
                     @if (d.isPro) { {{ project.totalVisits }} } @else { <span class="chip chip-yellow">PRO</span> }
                   </td>
-                  <td>{{ project.featuredEndsAt ? 'Hasta ' + formatDate(project.featuredEndsAt) : '—' }}</td>
-                  <td>
+                  <td data-label="Destacado">{{ project.featuredEndsAt ? 'Hasta ' + formatDate(project.featuredEndsAt) : '—' }}</td>
+                  <td class="menu-cell">
                     <!-- Menú de acciones por fila -->
                     <details class="menu">
                       <summary class="btn btn-outline btn-sm">⋮</summary>

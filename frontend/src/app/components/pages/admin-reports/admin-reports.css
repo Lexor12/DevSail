@@ -26,3 +26,13 @@
   gap: 16px;
   margin-top: 20px;
 }
+@media (max-width: 600px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  /* Ancho mínimo para que el contenido se lea bien al deslizar la tabla */
+  .summary {
+    min-width: 220px;
+  }
+}

@@ -35,6 +35,7 @@
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 12px;
 }
@@ -62,4 +63,11 @@
   justify-content: center;
   gap: 16px;
   margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

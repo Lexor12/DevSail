@@ -90,6 +90,10 @@
 }
 @media (max-width: 600px) {
   .two, .tech-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Dos imágenes por fila */
+  .image {
+    width: calc(50% - 6px);
   }
 }

@@ -63,8 +63,8 @@
   gap: 12px;
 }
 
-/* En celular el logo es más chico y el menú es desplegable */
-@media (max-width: 860px) {
+/* En celular y tablet el logo es más chico y el menú es desplegable porque los enlaces no caben en una fila */
+@media (max-width: 1180px) {
   .header {
     min-height: 72px;
     padding: 0 16px;

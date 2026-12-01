@@ -28,6 +28,7 @@
 
 .name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   font-size: 32px;
@@ -68,6 +69,7 @@
 
 .portfolio-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
@@ -97,6 +99,50 @@
     align-items: flex-start;
   }
   .two {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .data {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .profile-page {
+    padding-top: 16px;
+  }
+  .header-card {
+    padding: 20px 16px;
+  }
+  .box {
+    padding: 18px 16px;
+  }
+  .big {
+    width: 84px;
+    height: 84px;
+  }
+  .name {
+    font-size: 24px;
+  }
+  .portfolio-title {
+    font-size: 24px;
+  }
+  .sort {
+    width: 100%;
+  }
+  .empty {
+    padding: 32px 16px;
+    text-align: center;
+  }
+  /* Las 5 cajas van de dos en dos y la última ocupa la fila completa */
+  .stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stat {
+    padding: 16px;
+  }
+  .stat:last-child {
+    grid-column: 1 / -1;
   }
 }

@@ -1,5 +1,6 @@
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -30,6 +31,7 @@
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 12px;
 }
@@ -57,4 +59,14 @@
   justify-content: center;
   gap: 16px;
   margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .filter {
+    width: 100%;
+  }
+  /* Ancho mínimo para que el comentario se lea bien al deslizar la tabla */
+  .text {
+    min-width: 220px;
+  }
 }

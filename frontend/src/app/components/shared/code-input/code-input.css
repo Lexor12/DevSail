@@ -1,11 +1,19 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
 .boxes {
   display: flex;
   justify-content: center;
   gap: 12px;
 }
 
+/* Las casillas se encogen cuando las 6 no caben */
 .digit {
   width: 52px;
+  min-width: 0;
+  padding: 0;
   height: 60px;
   background: var(--bg);
   border: 1px solid var(--border);
