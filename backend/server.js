@@ -19,6 +19,7 @@ const adminRoutes = require('./routes/admin.route');
 const proRepo = require('./services/repositories/proSubscription.service');
 const featuredRepo = require('./services/repositories/featured.service');
 const projectRepo = require('./services/repositories/project.service');
+const { stripTags, stripTagsFromBody } = require('./utils/cleanText');
 
 //Swagger necesita una configuracion, este archivo define las rutas, esquemas y descripciones para hacer pruebas
 //asi que aqui lo importo para poder utilizarlo más adelante
@@ -78,7 +79,7 @@ app.use([
 //Como se tiene permitido adjuntar máximo 4 imagenes de 2 MB en base64 para los proyectos, estos en teoria pesan unos 11 MB, con 12mb alcanza de sobra
 // Un limite mas alto dejaria que alguien mande cuerpos enormes para saturar la memoria
 app.use(express.json({ limit: '12mb' }));
-app.use(require('./utils/cleanText').stripTagsFromBody);//Quita etiquetas HTML de los textos recibidos
+app.use(stripTagsFromBody);//Quita etiquetas HTML de los textos recibidos
 app.use(cookieParser());//Permite leer las cookies que manda el navegador
 //las separa en req.cookies y en req.signedCookies que son las firmadas
 
