@@ -93,7 +93,7 @@ async function updateProfile(req, res) {
         } = req.body;
 
         if (!isValidFullName(fullName)) {
-            return res.status(400).json({ message: 'El nombre completo debe tener entre 2 y 80 letras.' });
+            return res.status(400).json({ message: 'El nombre completo debe tener de 3 a 80 caracteres: letras, espacios, guion o apóstrofo.' });
         }
         if (!isValidUsername(username)) {
             return res.status(400).json({ message: 'El nombre de usuario no es válido (3 a 20 caracteres, minúsculas, números o _).' });

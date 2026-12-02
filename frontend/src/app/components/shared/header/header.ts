@@ -17,7 +17,7 @@ export class Header {
   // El administrador ve los enlaces del panel en lugar de los del sitio
   isAdmin = computed(() => this.authService.user()?.role === 'admin');
 
-  constructor(public authService: AuthService, private router: Router) {}
+  constructor(public authService: AuthService, public router: Router) {}
 
   toggleMenu(): void {
     this.menuOpen.update(open => !open);

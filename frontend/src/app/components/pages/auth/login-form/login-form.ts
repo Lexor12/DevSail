@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../services/auth.service';
 
 @Component({
@@ -13,7 +13,7 @@ export class LoginForm {
   sending = signal(false);
   showPassword = signal(false);
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private authService: AuthService, private router: Router, private route: ActivatedRoute) {}
 
   login(event: Event): void {
     event.preventDefault();
@@ -33,14 +33,20 @@ export class LoginForm {
     this.authService.login(email, password).subscribe({
       next: (response) => {
         this.authService.user.set(response.user);
-        // El administrador va a su panel y los demás al inicio
-        this.router.navigate([response.user.role === 'admin' ? '/admin' : '/']);
+         // El administrador va a su panel; los demás regresan a la página que visitaban o al inicio
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const safeUrl = returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/';
+        this.router.navigateByUrl(response.user.role === 'admin' ? '/admin' : safeUrl);
       },
       error: (error) => {
         this.sending.set(false);
         // Si la cuenta no está verificada se manda a la pantalla del código
         if (error.status === 403 && error.error?.needsVerification) {
-          this.router.navigate(['/auth/verify'], { queryParams: { email: error.error.email } });
+       
+          const email = error.error.email;
+          const goVerify = () => this.router.navigate(['/auth/verify'], { queryParams: { email } });
+          // Se pide un código nuevo; si el anterior tiene menos de 60 segundos, ese sigue sirviendo
+          this.authService.resendCode(email).subscribe({ next: goVerify, error: goVerify });
           return;
         }
         this.error.set(error.error?.message || 'No se pudo iniciar sesión.');

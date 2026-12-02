@@ -28,7 +28,7 @@
         }
         <button type="button" class="btn btn-outline" (click)="logout()">Cerrar sesión</button>
       } @else {
-        <a routerLink="/auth/login" class="btn btn-outline">Iniciar Sesión</a>
+        <a routerLink="/auth/login" [queryParams]="{ returnUrl: router.url }" class="btn btn-outline">Iniciar Sesión</a>
         <a routerLink="/auth/register" class="btn btn-primary">Registrarse</a>
       }
     </div>

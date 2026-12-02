@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SearchBar } from '../../shared/search-bar/search-bar';
 import { FilterPanel } from '../../shared/filter-panel/filter-panel';
 import { ProjectSection } from '../../shared/project-section/project-section';

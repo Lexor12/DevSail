@@ -128,7 +128,7 @@ export class ProjectDetail implements OnInit {
   // Guardar, calificar y reportar piden sesión
   private needsLogin(): boolean {
     if (!this.authService.user()) {
-      this.router.navigate(['/auth/login']);
+           this.router.navigate(['/auth/login'], { queryParams: { returnUrl: this.router.url } });
       return true;
     }
     return false;

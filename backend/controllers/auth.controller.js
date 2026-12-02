@@ -48,7 +48,7 @@ async function register(req, res) {
 
         // Validamos los formatos antes de tocar la base de datos
         if (!isValidFullName(fullName)) {
-            return res.status(400).json({ message: 'El nombre completo debe tener entre 2 y 80 letras.' });
+            return res.status(400).json({ message: 'El nombre completo debe tener de 3 a 80 caracteres: letras, espacios, guion o apóstrofo.' });
         }
         if (!isValidUsername(username)) {
             return res.status(400).json({ message: 'El nombre de usuario debe tener de 3 a 20 caracteres en minúsculas, números o guion bajo.' });
@@ -373,6 +373,16 @@ async function forgotPassword(req, res) {
 
         if (!user || !user.isVerified) {
             return res.status(200).json({ message: genericMessage });
+        }
+
+        // Igual que en la verificacion: 60 segundos entre codigos (RQNF23)
+        // Se responde el mismo mensaje para no revelar si el correo tiene cuenta
+        const lastCode = await codeRepo.getLatestActiveCode(user.id, 'password_reset');
+        if (lastCode) {
+            const sentAt = new Date(lastCode.expiresAt).getTime() - 15 * 60 * 1000;
+            if (Date.now() - sentAt < 60 * 1000) {
+                return res.status(200).json({ message: genericMessage });
+            }
         }
 
         const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);

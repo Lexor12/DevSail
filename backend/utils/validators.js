@@ -5,8 +5,9 @@
 function isValidFullName(text) {
     if (typeof text !== 'string') return false;
     const clean = text.trim();
-    if (clean.length < 2 || clean.length > 80) return false;
-    const regex = /^[a-zA-ZÀ-ÿñÑ\s]+$/;
+    if (clean.length < 3 || clean.length > 80) return false;
+    // Letras con acentos y ñ, espacios, guion y apóstrofo
+    const regex = /^[a-zA-ZÀ-ÿñÑ\s'-]+$/;
     return regex.test(clean);
 }
 

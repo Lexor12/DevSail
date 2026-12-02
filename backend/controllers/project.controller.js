@@ -77,17 +77,24 @@ async function searchProjects(req, res) {
             const rawIds = req.query.technologies.split(',');
             for (let i = 0; i < rawIds.length; i++) {
                 const cleanId = rawIds[i].trim();
-                if (!isValidUuid(cleanId)) {
-                    return res.status(400).json({ message: 'Uno de los IDs de tecnología no es válido.' });
+                 // Un id mal escrito se ignora y solo se usan las primeras 5 (RQNF100)
+                if (isValidUuid(cleanId) && technologyIds.length < 5) {
+                    technologyIds.push(cleanId);
                 }
-                technologyIds.push(cleanId);
             }
         }
 
-        const minRating = req.query.minRating !== undefined ? Number(req.query.minRating) : 0;
-        const maxRating = req.query.maxRating !== undefined ? Number(req.query.maxRating) : 5;
-        if (isNaN(minRating) || isNaN(maxRating) || minRating < 0 || maxRating > 5 || minRating > maxRating) {
-            return res.status(400).json({ message: 'El rango de calificación debe estar entre 0 y 5.' });
+         // Un valor invalido se ignora y se usa el predeterminado (RQNF100)
+        const readRating = (value, fallback) => {
+            const number = Number(value);
+            if (value === undefined || String(value).trim() === '' || isNaN(number) || number < 0 || number > 5) return fallback;
+            return number;
+        };
+        let minRating = readRating(req.query.minRating, 0);
+        let maxRating = readRating(req.query.maxRating, 5);
+        if (minRating > maxRating) {
+            minRating = 0;
+            maxRating = 5;
         }
 
         const page = isValidPositiveInteger(req.query.page) ? Number(req.query.page) : 1;
@@ -188,6 +195,13 @@ async function getMyProjects(req, res) {
             proRepo.isUserPro(req.user.id)
         ]);
 
+     // Sin Plan Pro las visitas no salen del servidor (RQNF87)
+        if (!isPro) {
+            for (let i = 0; i < projects.length; i++) {
+                projects[i].totalVisits = null;
+            }
+        }
+
         let publishedCount = 0;
         for (let i = 0; i < projects.length; i++) {
             if (projects[i].status === 'published') {
@@ -255,8 +269,8 @@ async function createProject(req, res) {
         }
 
         const cleanDemoUrl = typeof demoUrl === 'string' && demoUrl.trim() !== '' ? demoUrl.trim() : null;
-        if (cleanDemoUrl && !isValidHttpUrl(cleanDemoUrl, 255)) {
-            return res.status(400).json({ message: 'La URL de demostración no es válida.' });
+        if (cleanDemoUrl && (!isValidHttpUrl(cleanDemoUrl, 255) || !cleanDemoUrl.toLowerCase().startsWith('https://'))) {
+            return res.status(400).json({ message: 'La URL de demostración debe ser un enlace seguro que empiece con https://.' });
         }
         // La demostración debe ser distinta al repositorio
         if (cleanDemoUrl && sameUrl(cleanDemoUrl, repositoryUrl)) {
@@ -416,8 +430,8 @@ async function updateProject(req, res) {
         }
 
         const cleanDemoUrl = typeof demoUrl === 'string' && demoUrl.trim() !== '' ? demoUrl.trim() : null;
-        if (cleanDemoUrl && !isValidHttpUrl(cleanDemoUrl, 255)) {
-            return res.status(400).json({ message: 'La URL de demostración no es válida.' });
+        if (cleanDemoUrl && (!isValidHttpUrl(cleanDemoUrl, 255) || !cleanDemoUrl.toLowerCase().startsWith('https://'))) {
+            return res.status(400).json({ message: 'La URL de demostración debe ser un enlace seguro que empiece con https://.' });
         }
         
         // La demostración debe ser distinta al repositorio

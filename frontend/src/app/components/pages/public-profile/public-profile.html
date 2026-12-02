@@ -19,7 +19,7 @@
         @if (links().length > 0) {
           <p class="links">
             @for (link of links(); track link.name; let last = $last) {
-              <a [href]="link.url" target="_blank" rel="noopener">{{ link.name }}: {{ shortLink(link.url) }}</a>
+              <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.name }}: {{ shortLink(link.url) }}</a>
               @if (!last) { <span class="text-muted"> </span> }
             }
           </p>

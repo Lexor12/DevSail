@@ -10,10 +10,10 @@ export function initials(name: string | null | undefined): string {
 // Muestra las fechas como 3 nov 2026
 export function formatDate(date: string | null | undefined): string {
   if (!date) return '—';
-  return new Date(date).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
+  return new Date(date).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Mexico_City' }).replace('.', '');
 }
 // Convierte el promedio en estrellas llenas y vacías
-// Me copié del formato que sacó kenneth la vdd, gracias gng
+
 export function stars(value: number | string | null | undefined): string {
   const full = Math.round(Number(value ?? 0));
   return '★'.repeat(full) + '☆'.repeat(5 - full);

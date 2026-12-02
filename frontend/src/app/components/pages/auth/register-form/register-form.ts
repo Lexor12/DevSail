@@ -1,9 +1,9 @@
 import { Component, computed, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../services/auth.service';
 
 // Son las mismas reglas del backend para avisar antes de enviar
-const NAME_REGEX = /^[a-zA-ZÀ-ÿñÑ\s]{2,80}$/;
+const NAME_REGEX = /^[a-zA-ZÀ-ÿñÑ\s'-]{3,80}$/;
 const USERNAME_REGEX = /^[a-z0-9_]{3,20}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -44,7 +44,7 @@ export class RegisterForm {
     this.accepted()
   );
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private authService: AuthService, private router: Router, private route: ActivatedRoute) {}
 
   // Se llama con cada tecla o clic y lee todo con FormData
   check(form: HTMLFormElement): void {
