@@ -25,7 +25,7 @@ import { AdminProjects } from './components/pages/admin-projects/admin-projects'
 import { AdminComments } from './components/pages/admin-comments/admin-comments';
 import { AdminFeatured } from './components/pages/admin-featured/admin-featured';
 import { AdminIncome } from './components/pages/admin-income/admin-income';
- 
+
 export const routes: Routes = [
   //Página principal
   {
@@ -64,7 +64,7 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     component: RecoverPassword
   },
- 
+
   // Se ven con o sin sesión
   {
     path: 'projects/:id',
@@ -114,7 +114,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     component: DeleteAccount
   },
- 
+
   // Regreso de PayPal, ya sea que se complete o se cancele
   {
     path: 'payments/return',
@@ -130,14 +130,14 @@ export const routes: Routes = [
     data: { mode: 'cancel' },
     component: PaymentResult
   },
- 
+
   // Avisos legales, se abren desde el pie de página
   {
     path: 'legal/:page',
     title: 'Avisos legales DevSail',
     component: Legal
   },
- 
+
   // Panel del administrador, solo con rol admin
   {
     path: 'admin',
@@ -181,7 +181,7 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     component: AdminIncome
   },
- 
+
   // Cualquier otra dirección muestra la pantalla 404
   {
     path: '**',
