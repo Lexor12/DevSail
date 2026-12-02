@@ -10,12 +10,12 @@ async function getProfileStats(userId, db = pool) {
             (SELECT COUNT(*)::int FROM projects WHERE owner_id = $1 AND status = 'published') AS "publishedProjects",
             (SELECT ROUND(AVG(r.average), 1)::float
             FROM ratings r JOIN projects p ON p.id = r.project_id
-            WHERE p.owner_id = $1 AND p.status = 'published') AS "avgRating",
+            WHERE p.owner_id = $1 AND p.status = 'published' AND r.comment_hidden = FALSE) AS "avgRating",
             (SELECT COUNT(*)::int FROM ratings r JOIN projects p ON p.id = r.project_id
-            WHERE p.owner_id = $1 AND p.status = 'published') AS "ratingsReceived",
+            WHERE p.owner_id = $1 AND p.status = 'published' AND r.comment_hidden = FALSE) AS "ratingsReceived",
             (SELECT COALESCE(SUM(saves_count), 0)::int FROM projects
             WHERE owner_id = $1 AND status = 'published') AS "savesReceived",
-            (SELECT COUNT(*)::int FROM ratings WHERE user_id = $1) AS "ratingsGiven"
+            (SELECT COUNT(*)::int FROM ratings WHERE user_id = $1 AND comment_hidden = FALSE) AS "ratingsGiven"
     `;
     
     const bestSentence = `

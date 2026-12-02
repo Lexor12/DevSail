@@ -56,7 +56,7 @@ async function getRatingsByProject(projectId, sortBy = 'recent', page = 1, pageS
             COUNT(*) OVER()::int AS total
         FROM ratings r
         JOIN users u ON u.id = r.user_id
-        WHERE r.project_id = $1
+        WHERE r.project_id = $1 AND r.comment_hidden = FALSE
         ORDER BY ${orderBy}
         LIMIT $2 OFFSET $3
     `;
@@ -123,7 +123,7 @@ async function deleteRating(ratingId, db = pool) {
     await db.query(`DELETE FROM ratings WHERE id = $1`, [ratingId]);
 }
 
-// Oculta el texto del comentario pero las estrellas siguen contando
+// Oculta el comentario y su calificacion deja de contar en los promedios
 async function hideRatingComment(ratingId, reason, adminId, db = pool) {
     await db.query(
         `UPDATE ratings SET comment_hidden = TRUE, comment_hidden_reason = $2, comment_hidden_at = NOW(), comment_hidden_by = $3 WHERE id = $1`,

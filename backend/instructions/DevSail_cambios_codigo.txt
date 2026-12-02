@@ -1,0 +1,334 @@
+DEVSAIL · CAMBIOS DE CÓDIGO (1 de diciembre de 2026)
+Base: último commit del repo (c8888b2)
+
+Resumen
+  Punto 2 (menú de los 3 puntos):        1 archivo del frontend.
+  Punto 3 (ocultar comentario = quitar
+           también su calificación):    5 archivos del backend y 2 del frontend (solo texto).
+  Punto 1 (reportar comentarios):        sin cambios todavía, ver al final.
+
+Cómo aplicar: en VS Code abre cada archivo, Ctrl+F con el texto de BUSCAR
+(se puede pegar en varias líneas) y reemplázalo por el de REEMPLAZAR.
+Todos los BUSCAR aparecen una sola vez en su archivo.
+
+Lo probé con el backend y el frontend del repo levantados contra una base
+local con el mismo esquema: compilan y funcionan los casos de la sección
+"PRUEBAS" del final.
+
+
+=====================================================================
+PUNTO 2 · MENÚ DE LOS 3 PUNTOS EN MIS PROYECTOS
+=====================================================================
+Qué pasaba: el menú es un <details>, y un <details> solo se cierra al
+volver a pulsar su <summary> (los 3 puntos).
+Solución: el componente escucha los clics de toda la página. Si el clic
+fue fuera del menú abierto, en otro menú o en una opción del menú, lo
+cierra. El clic en los mismos 3 puntos lo sigue cerrando el navegador.
+
+---------------------------------------------------------------------
+Archivo: frontend/src/app/components/pages/my-projects/my-projects.ts
+---------------------------------------------------------------------
+[1] BUSCAR
+import { Component, OnInit, signal } from '@angular/core';
+
+REEMPLAZAR
+import { Component, ElementRef, OnInit, signal } from '@angular/core';
+
+
+[2] BUSCAR
+  templateUrl: './my-projects.html',
+  styleUrl: './my-projects.css'
+})
+
+REEMPLAZAR
+  templateUrl: './my-projects.html',
+  styleUrl: './my-projects.css',
+  // Cualquier clic en la página revisa si hay que cerrar el menú de acciones
+  host: { '(document:click)': 'closeMenus($event)' }
+})
+
+
+[3] BUSCAR
+  constructor(private projectService: ProjectService, private route: ActivatedRoute, private router: Router) {}
+
+REEMPLAZAR
+  constructor(private projectService: ProjectService, private route: ActivatedRoute, private router: Router, private host: ElementRef<HTMLElement>) {}
+
+  // Cierra el menú abierto al dar clic fuera de él, en otro menú o en una de sus opciones.
+  // El clic en los mismos 3 puntos lo cierra el navegador solo, por ser un <details>
+  closeMenus(event: Event): void {
+    const target = event.target as HTMLElement;
+    this.host.nativeElement.querySelectorAll<HTMLDetailsElement>('details.menu[open]').forEach(menu => {
+      if (!menu.contains(target) || target.closest('.menu-list')) {
+        menu.open = false;
+      }
+    });
+  }
+
+Explicación rápida
+  host: { '(document:click)': ... }  Forma de Angular de escuchar un evento
+                                     de todo el documento desde el componente
+                                     (en lugar de @HostListener).
+  ElementRef                         El elemento del propio componente; así
+                                     solo se buscan los menús de esta pantalla.
+  details.menu[open]                 Solo los menús que están abiertos.
+  menu.contains(target)              ¿El clic fue dentro de este menú?
+  target.closest('.menu-list')       ¿El clic fue en una de las opciones?
+
+
+=====================================================================
+PUNTO 3 · AL OCULTAR UN COMENTARIO, SU CALIFICACIÓN DEJA DE CONTAR
+=====================================================================
+Qué pasaba: ocultar solo cambiaba comment_hidden = TRUE y el texto dejaba
+de verse, pero los promedios seguían incluyendo esa calificación.
+Solución (sin borrar nada de la base):
+  - Las calificaciones con comment_hidden = TRUE se excluyen de los
+    promedios, del número de calificaciones, de los mejor valorados del
+    inicio, de la lista del detalle y de las estadísticas del perfil.
+  - Al ocultar (desde Comentarios o al resolver un reporte) y al volver a
+    mostrar, se recalcula el promedio del proyecto en la misma transacción.
+  - El autor ya no puede editar una calificación oculta.
+No se borra la fila: así "Volver a mostrar" la recupera tal cual y los
+reportes que apuntan a esa calificación no se pierden (tienen ON DELETE
+CASCADE y se borrarían).
+
+---------------------------------------------------------------------
+Archivo: backend/services/repositories/project.service.js
+---------------------------------------------------------------------
+[4] En recalculateProjectRatings
+BUSCAR
+            FROM ratings
+            WHERE project_id = $1
+        ) sub
+
+REEMPLAZAR
+            FROM ratings
+            WHERE project_id = $1 AND comment_hidden = FALSE
+        ) sub
+
+
+[5] En getTopRatedProjects (mejor valorados del inicio)
+BUSCAR
+            WHERE created_at >= NOW() - ($1::int * INTERVAL '1 day')
+            GROUP BY project_id
+
+REEMPLAZAR
+            WHERE created_at >= NOW() - ($1::int * INTERVAL '1 day') AND comment_hidden = FALSE
+            GROUP BY project_id
+
+---------------------------------------------------------------------
+Archivo: backend/services/repositories/rating.service.js
+---------------------------------------------------------------------
+[6] En getRatingsByProject (lista del detalle)
+BUSCAR
+        JOIN users u ON u.id = r.user_id
+        WHERE r.project_id = $1
+        ORDER BY ${orderBy}
+
+REEMPLAZAR
+        JOIN users u ON u.id = r.user_id
+        WHERE r.project_id = $1 AND r.comment_hidden = FALSE
+        ORDER BY ${orderBy}
+
+
+[7] Comentario de hideRatingComment
+BUSCAR
+// Oculta el texto del comentario pero las estrellas siguen contando
+
+REEMPLAZAR
+// Oculta el comentario y su calificacion deja de contar en los promedios
+
+---------------------------------------------------------------------
+Archivo: backend/services/repositories/stats.service.js
+---------------------------------------------------------------------
+[8] Promedio del perfil
+BUSCAR
+            WHERE p.owner_id = $1 AND p.status = 'published') AS "avgRating",
+
+REEMPLAZAR
+            WHERE p.owner_id = $1 AND p.status = 'published' AND r.comment_hidden = FALSE) AS "avgRating",
+
+
+[9] Calificaciones recibidas
+BUSCAR
+            WHERE p.owner_id = $1 AND p.status = 'published') AS "ratingsReceived",
+
+REEMPLAZAR
+            WHERE p.owner_id = $1 AND p.status = 'published' AND r.comment_hidden = FALSE) AS "ratingsReceived",
+
+
+[10] Calificaciones dadas
+BUSCAR
+(SELECT COUNT(*)::int FROM ratings WHERE user_id = $1) AS "ratingsGiven"
+
+REEMPLAZAR
+(SELECT COUNT(*)::int FROM ratings WHERE user_id = $1 AND comment_hidden = FALSE) AS "ratingsGiven"
+
+---------------------------------------------------------------------
+Archivo: backend/controllers/admin.controller.js
+---------------------------------------------------------------------
+[11] En resolveReport, al ocultar un comentario reportado
+BUSCAR
+                    await ratingRepo.hideRatingComment(rating.id, cleanReason, req.user.id, client);
+                    ownerToNotify
+
+REEMPLAZAR
+                    await ratingRepo.hideRatingComment(rating.id, cleanReason, req.user.id, client);
+                    // La calificacion oculta deja de contar en el promedio del proyecto
+                    await projectRepo.recalculateProjectRatings(rating.projectId, client);
+                    ownerToNotify
+
+
+[12] Comentario de toggleCommentVisibility
+BUSCAR
+// Oculta o muestra el texto de un comentario, la calificacion no cambia
+
+REEMPLAZAR
+// Oculta o muestra un comentario junto con su calificacion, y recalcula el promedio del proyecto
+
+
+[13] En toggleCommentVisibility, al ocultar
+BUSCAR
+            await ratingRepo.hideRatingComment(ratingId, cleanReason, req.user.id, client);
+            // Si tenia
+
+REEMPLAZAR
+            await ratingRepo.hideRatingComment(ratingId, cleanReason, req.user.id, client);
+            await projectRepo.recalculateProjectRatings(rating.projectId, client);
+            // Si tenia
+
+
+[14] En toggleCommentVisibility, al volver a mostrar
+BUSCAR
+            await ratingRepo.showRatingComment(ratingId, client);
+
+REEMPLAZAR
+            await ratingRepo.showRatingComment(ratingId, client);
+            // Al volver a mostrarla, la calificacion cuenta otra vez
+            await projectRepo.recalculateProjectRatings(rating.projectId, client);
+
+(projectRepo ya está importado en ese archivo. "Volver a mostrar" desde
+el detalle de un reporte usa esta misma ruta, así que también recalcula.)
+
+---------------------------------------------------------------------
+Archivo: backend/controllers/rating.controller.js
+---------------------------------------------------------------------
+[15] En submitRating
+BUSCAR
+        // Si moderacion oculto su comentario no puede volver a escribirlo
+        if (existingRating && existingRating.commentHidden && cleanComment !== null) {
+            return res.status(403).json({
+                message: 'Tu comentario anterior fue ocultado por moderación; puedes editar tus estrellas pero no agregar texto.'
+            });
+        }
+
+REEMPLAZAR
+        // Si moderacion oculto su comentario, la calificacion completa queda fuera y no se puede editar
+        if (existingRating && existingRating.commentHidden) {
+            return res.status(403).json({
+                message: 'Tu calificación fue ocultada por moderación y ya no cuenta en el promedio; no puedes editarla.'
+            });
+        }
+
+Por qué: antes podía cambiar sus estrellas aunque el comentario estuviera
+oculto. Ahora esas estrellas ya no cuentan, así que editarlas no tendría
+efecto. La ventana de calificar muestra este mensaje si lo intenta.
+
+---------------------------------------------------------------------
+Archivo: frontend/src/app/components/pages/admin-comments/admin-comments.html
+---------------------------------------------------------------------
+[16] BUSCAR
+La calificación seguirá contando en el promedio.
+
+REEMPLAZAR
+La calificación dejará de contar en el promedio.
+
+---------------------------------------------------------------------
+Archivo: frontend/src/app/components/pages/admin-comments/admin-comments.ts
+---------------------------------------------------------------------
+[17] BUSCAR
+// Al ocultar un comentario la calificación sigue contando en el promedio
+
+REEMPLAZAR
+// Al ocultar un comentario su calificación deja de contar en el promedio
+
+
+---------------------------------------------------------------------
+SQL DE UNA SOLA VEZ (Supabase, SQL Editor) · después de publicar el backend
+---------------------------------------------------------------------
+Los promedios guardados de los comentarios que YA estaban ocultos se
+calcularon con la regla anterior. Esto los recalcula todos con la nueva:
+
+BEGIN;
+UPDATE projects p
+SET avg_design        = r.avg_design,
+    avg_usefulness    = r.avg_usefulness,
+    avg_code_quality  = r.avg_code_quality,
+    avg_documentation = r.avg_documentation,
+    avg_innovation    = r.avg_innovation,
+    avg_overall       = r.avg_overall,
+    ratings_count     = r.total
+FROM (
+    SELECT pr.id,
+           ROUND(AVG(ra.score_design), 2)        AS avg_design,
+           ROUND(AVG(ra.score_usefulness), 2)    AS avg_usefulness,
+           ROUND(AVG(ra.score_code_quality), 2)  AS avg_code_quality,
+           ROUND(AVG(ra.score_documentation), 2) AS avg_documentation,
+           ROUND(AVG(ra.score_innovation), 2)    AS avg_innovation,
+           ROUND(AVG(ra.average), 2)             AS avg_overall,
+           COUNT(ra.id)                          AS total
+    FROM projects pr
+    LEFT JOIN ratings ra ON ra.project_id = pr.id AND ra.comment_hidden = FALSE
+    GROUP BY pr.id
+) r
+WHERE r.id = p.id;
+COMMIT;
+
+
+---------------------------------------------------------------------
+Lo que NO cambié a propósito
+---------------------------------------------------------------------
+- La lista de Administración > Comentarios sigue mostrando los ocultos
+  (ahí se vuelven a mostrar).
+- El aviso "Comentario oculto por el administrador" del detalle
+  (project-detail.html) ya no aparece nunca, porque el backend ya no manda
+  esas calificaciones. Lo dejé para no tocar ese archivo; si quieren
+  limpiarlo, son las líneas del @if (item.commentHidden).
+- El autor sí puede BORRAR su calificación oculta (RQF62). Si la borra,
+  puede volver a calificar desde cero. Ya pasaba antes; si quieren
+  impedirlo, es otro cambio y otro requerimiento.
+
+
+=====================================================================
+PUNTO 1 · REPORTAR COMENTARIOS
+=====================================================================
+Con el código del repo no logré que fallara. Lo que probé:
+  - 3 comentarios de otras personas en el mismo proyecto: los 3 se
+    reportan (ventana, envío y mensaje de "Reporte enviado").
+  - Con 2 cuentas distintas reportando los mismos comentarios: se suman
+    al mismo reporte (acumulado 2).
+  - Reportando antes el proyecto y después los comentarios.
+  - En pantalla de computadora (1440 px) y de celular (390 px).
+  - El administrador ve todos los reportes en Reportes.
+Falta saber qué pasa exactamente (no sale el botón, sale un error o no
+hace nada) y si es en el sitio publicado o en local. Con eso lo corrijo.
+
+
+=====================================================================
+PRUEBAS QUE HICE
+=====================================================================
+Punto 2 (Mis proyectos, 3 proyectos):
+  abrir menú 1                         → solo el 1 abierto
+  clic en el título de la página       → todos cerrados
+  abrir menú 2 y luego clic en menú 1  → solo el 1 abierto
+  clic otra vez en los 3 puntos del 1  → todos cerrados
+  abrir menú 3 y elegir Copiar insignia → menú cerrado y ventana abierta
+
+Punto 3 (proyecto con 4 calificaciones, una de 1 estrella):
+  antes de ocultar                     → promedio 3.40, 4 calificaciones
+  ocultar el de 1 estrella             → promedio 4.20, 3 calificaciones,
+                                          la lista del detalle muestra 3
+  volver a mostrarlo                   → 3.40, 4
+  reportarlo y resolver "Ocultar"      → 4.20, 3
+  el autor intenta editar sus estrellas → 403 con el mensaje nuevo
+  perfil público del dueño             → calificaciones recibidas sin la oculta

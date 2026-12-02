@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProjectService } from '../../../services/project.service';
 import { MyProjectsResponse, OwnerProject } from '../../../models/project-detail.model';
@@ -15,7 +15,9 @@ import { ProPlanModal } from '../../modals/pro-plan-modal/pro-plan-modal';
   selector: 'app-my-projects',
   imports: [RouterLink, AccountMenu, ProjectFormModal, DeleteProjectModal, BadgeModal, FeatureModal, ProPlanModal],
   templateUrl: './my-projects.html',
-  styleUrl: './my-projects.css'
+  styleUrl: './my-projects.css',
+  // Cualquier clic en la página revisa si hay que cerrar el menú de acciones
+  host: { '(document:click)': 'closeMenus($event)' }
 })
 export class MyProjects implements OnInit {
   data = signal<MyProjectsResponse | null>(null);
@@ -34,7 +36,18 @@ export class MyProjects implements OnInit {
   readonly score = score;
   readonly formatDate = formatDate;
  
-  constructor(private projectService: ProjectService, private route: ActivatedRoute, private router: Router) {}
+  constructor(private projectService: ProjectService, private route: ActivatedRoute, private router: Router, private host: ElementRef<HTMLElement>) {}
+
+  // Cierra el menú abierto al dar clic fuera de él, en otro menú o en una de sus opciones
+  // El clic en los mismos 3 puntos ya lo cierra el navegador porque el menú es un details
+  closeMenus(event: Event): void {
+    const target = event.target as HTMLElement;
+    this.host.nativeElement.querySelectorAll<HTMLDetailsElement>('details.menu[open]').forEach(menu => {
+      if (!menu.contains(target) || target.closest('.menu-list')) {
+        menu.open = false;
+      }
+    });
+  }
   ngOnInit(): void {
     this.load();
     // El botón de publicar del encabezado llega con new en la dirección

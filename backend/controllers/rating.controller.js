@@ -65,10 +65,10 @@ async function submitRating(req, res) {
 
         const existingRating = await ratingRepo.getRatingByUserAndProject(req.user.id, projectId);
 
-        // Si moderacion oculto su comentario no puede volver a escribirlo
-        if (existingRating && existingRating.commentHidden && cleanComment !== null) {
+        // Si moderacion oculto su comentario, la calificacion completa queda fuera y no se puede editar
+        if (existingRating && existingRating.commentHidden) {
             return res.status(403).json({
-                message: 'Tu comentario anterior fue ocultado por moderación; puedes editar tus estrellas pero no agregar texto.'
+                message: 'Tu calificación fue ocultada por moderación y ya no cuenta en el promedio; no puedes editarla.'
             });
         }
 

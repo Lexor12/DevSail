@@ -5,7 +5,7 @@ import { AdminComment } from '../../../models/moderation.model';
 import { formatDate } from '../../../utils/format';
 
 //Este componente muestra la seccion de moderacion de componentes para el administrador, este muestra todos los componentes actuales, el total, filtros, y permite ocultarlos
-// Al ocultar un comentario la calificación sigue contando en el promedio
+// Al ocultar un comentario su calificación deja de contar en el promedio
 @Component({
   selector: 'app-admin-comments',
   imports: [RouterLink],

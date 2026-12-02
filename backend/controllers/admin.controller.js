@@ -149,6 +149,8 @@ async function resolveReport(req, res) {
                 // Si el admin ya lo habia ocultado por aparte, solo se cierra el reporte
                 if (rating && !rating.commentHidden) {
                     await ratingRepo.hideRatingComment(rating.id, cleanReason, req.user.id, client);
+                    // La calificacion oculta deja de contar en el promedio del proyecto
+                    await projectRepo.recalculateProjectRatings(rating.projectId, client);
                     ownerToNotify = await userRepo.getUserById(rating.userId);
                     targetName = 'Comentario en proyecto';
                 }
@@ -333,7 +335,7 @@ async function getAdminComments(req, res) {
     }
 }
 
-// Oculta o muestra el texto de un comentario, la calificacion no cambia
+// Oculta o muestra un comentario junto con su calificacion, y recalcula el promedio del proyecto
 async function toggleCommentVisibility(req, res) {
     const client = await pool.connect();
     try {
@@ -367,6 +369,7 @@ async function toggleCommentVisibility(req, res) {
 
         if (action === 'hide') {
             await ratingRepo.hideRatingComment(ratingId, cleanReason, req.user.id, client);
+            await projectRepo.recalculateProjectRatings(rating.projectId, client);
             // Si tenia un reporte pendiente, se cierra con el mismo motivo
             await closePendingReport('comment', ratingId, cleanReason, req.user.id, client);
             await logRepo.createModerationLog({
@@ -378,6 +381,8 @@ async function toggleCommentVisibility(req, res) {
             }, client);
         } else {
             await ratingRepo.showRatingComment(ratingId, client);
+            // Al volver a mostrarla, la calificacion cuenta otra vez
+            await projectRepo.recalculateProjectRatings(rating.projectId, client);
             await logRepo.createModerationLog({
                 adminId: req.user.id,
                 action: 'show_comment',

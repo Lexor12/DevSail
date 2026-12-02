@@ -206,7 +206,7 @@ async function recalculateProjectRatings(projectId, db = pool) {
                 ROUND(AVG(average), 2)             AS avg_overall,
                 COUNT(*)::int                      AS ratings_count
             FROM ratings
-            WHERE project_id = $1
+            WHERE project_id = $1 AND comment_hidden = FALSE
         ) sub
         WHERE p.id = $1
     `;
@@ -280,7 +280,7 @@ async function getTopRatedProjects(days, minRatings, limit, db = pool) {
         JOIN (
             SELECT project_id, AVG(average) AS period_avg, COUNT(*) AS period_count
             FROM ratings
-            WHERE created_at >= NOW() - ($1::int * INTERVAL '1 day')
+            WHERE created_at >= NOW() - ($1::int * INTERVAL '1 day') AND comment_hidden = FALSE
             GROUP BY project_id
             HAVING COUNT(*) >= $2
         ) period ON period.project_id = p.id

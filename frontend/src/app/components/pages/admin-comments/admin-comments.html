@@ -18,7 +18,7 @@
       <p class="text-muted">«{{ comment.comment }}»</p>
       <label class="label" for="reason">Motivo (10 a 300 caracteres) *</label>
       <textarea class="field" id="reason" rows="3" maxlength="300" (input)="typeReason($event)"></textarea>
-      <p class="hint">{{ reason().length }}/300  La calificación seguirá contando en el promedio.</p>
+      <p class="hint">{{ reason().length }}/300  La calificación dejará de contar en el promedio.</p>
       @if (error()) { <p class="alert-error">{{ error() }}</p> }
       <div class="buttons">
         <button type="button" class="btn btn-outline" (click)="hiding.set(null); error.set('')">Cancelar</button>
