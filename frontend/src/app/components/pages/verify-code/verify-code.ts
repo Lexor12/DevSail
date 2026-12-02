@@ -30,6 +30,9 @@ export class VerifyCode {
   readonly resendSeconds = RESEND_SECONDS;
   readonly maxAttempts = MAX_ATTEMPTS;
 
+  // Busca en la plantilla la instancia de <app-code-input> (componente CodeInput).
+  // Está dentro de @if (email()), así que puede no existir si no hay correo.
+  // La señal permite llamar a sus métodos, por ejemplo reset(), para limpiar las casillas.
   private codeInput = viewChild(CodeInput);
 
   maskedEmail = computed(() => {
